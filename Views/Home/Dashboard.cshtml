@@ -1,0 +1,122 @@
+@model TaskManagerApp.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="fw-bold text-dark">Dashboard</h4>
+        <p class="text-muted">Welcome back! Here's your task overview.</p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="fas fa-tasks text-primary"></i>
+                </div>
+            </div>
+            <div class="stat-number text-dark">@Model.TotalTasks</div>
+            <div class="text-muted small">Total Tasks</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon bg-secondary bg-opacity-10">
+                    <i class="fas fa-circle text-secondary"></i>
+                </div>
+            </div>
+            <div class="stat-number text-dark">@Model.TodoTasks</div>
+            <div class="text-muted small">To Do</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon bg-warning bg-opacity-10">
+                    <i class="fas fa-clock text-warning"></i>
+                </div>
+            </div>
+            <div class="stat-number text-dark">@Model.InProgressTasks</div>
+            <div class="text-muted small">In Progress</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="stat-icon bg-success bg-opacity-10">
+                    <i class="fas fa-check-circle text-success"></i>
+                </div>
+            </div>
+            <div class="stat-number text-dark">@Model.DoneTasks</div>
+            <div class="text-muted small">Completed</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Tasks -->
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold">Recent Tasks</h5>
+            <a asp-controller="Tasks" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Add Task
+            </a>
+        </div>
+
+        @if (!Model.RecentTasks.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No tasks yet. Create your first task!</p>
+                <a asp-controller="Tasks" asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Create Task
+                </a>
+            </div>
+        }
+        else
+        {
+            foreach (var task in Model.RecentTasks)
+            {
+                <div class="task-card priority-@task.Priority.ToString().ToLower()">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="mb-1 fw-semibold">@task.Title</h6>
+                            @if (!string.IsNullOrEmpty(task.Description))
+                            {
+                                <p class="text-muted small mb-1">@task.Description</p>
+                            }
+                            <div class="d-flex gap-2">
+                                <span class="badge badge-@task.Status.ToString().ToLower().Replace("inprogress","inprogress")">
+                                    @task.Status
+                                </span>
+                                <span class="badge badge-@task.Priority.ToString().ToLower()">
+                                    @task.Priority
+                                </span>
+                                @if (task.DueDate.HasValue)
+                                {
+                                    <span class="text-muted small">
+                                        <i class="fas fa-calendar me-1"></i>@task.DueDate.Value.ToString("MMM dd")
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        <a asp-controller="Tasks" asp-action="Edit" asp-route-id="@task.Id"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+            <div class="text-center mt-3">
+                <a asp-controller="Tasks" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                    View All Tasks <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        }
+    </div>
+</div>

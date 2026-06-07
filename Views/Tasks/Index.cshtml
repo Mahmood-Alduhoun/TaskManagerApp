@@ -1,0 +1,88 @@
+@model List<TaskManagerApp.Models.TaskItem>
+@using TaskManagerApp.Models
+@{
+    ViewData["Title"] = "My Tasks";
+    var categories = ViewBag.Categories as List<TaskManagerApp.Models.Category> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">My Tasks</h4>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> New Task
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-2">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-muted small me-2">Filter:</span>
+            <a asp-action="Index" class="btn btn-sm @(ViewBag.CurrentStatus == null ? "btn-primary" : "btn-outline-secondary")">All</a>
+            <a asp-action="Index" asp-route-status="0" class="btn btn-sm @(ViewBag.CurrentStatus?.ToString() == "0" ? "btn-primary" : "btn-outline-secondary")">To Do</a>
+            <a asp-action="Index" asp-route-status="1" class="btn btn-sm @(ViewBag.CurrentStatus?.ToString() == "1" ? "btn-primary" : "btn-outline-secondary")">In Progress</a>
+            <a asp-action="Index" asp-route-status="2" class="btn btn-sm @(ViewBag.CurrentStatus?.ToString() == "2" ? "btn-primary" : "btn-outline-secondary")">Done</a>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+        <p class="text-muted">No tasks found. Create your first task!</p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Create Task
+        </a>
+    </div>
+}
+else
+{
+    @foreach (var task in Model)
+    {
+        <div class="task-card priority-@task.Priority.ToString().ToLower()">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h6 class="mb-0 fw-semibold @(task.Status == TaskManagerApp.Models.TaskStatus.Done ? "text-decoration-line-through text-muted" : "")">
+                            @task.Title
+                        </h6>
+                        @if (task.Category != null)
+                        {
+                            <span class="badge rounded-pill" style="background-color:@task.Category.Color; font-size:0.7rem">
+                                @task.Category.Name
+                            </span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(task.Description))
+                    {
+                        <p class="text-muted small mb-2">@task.Description</p>
+                    }
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge badge-@task.Status.ToString().ToLower()">@task.Status</span>
+                        <span class="badge badge-@task.Priority.ToString().ToLower()">@task.Priority Priority</span>
+                        @if (task.DueDate.HasValue)
+                        {
+                            var isOverdue = task.DueDate < DateTime.UtcNow && task.Status != TaskManagerApp.Models.TaskStatus.Done;
+                            <span class="small @(isOverdue ? "text-danger" : "text-muted")">
+                                <i class="fas fa-calendar me-1"></i>@task.DueDate.Value.ToString("MMM dd, yyyy")
+                                @if (isOverdue) { <span class="badge bg-danger ms-1">Overdue</span> }
+                            </span>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex gap-2 ms-3">
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form asp-action="Delete" asp-route-id="@task.Id" method="post"
+                          onsubmit="return confirm('Delete this task?')">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

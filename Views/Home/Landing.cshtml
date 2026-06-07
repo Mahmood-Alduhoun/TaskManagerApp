@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "TaskFlow - Manage Your Tasks";
+}
+
+<div class="landing-hero text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Organize Your Work,<br/>Boost Your Productivity</h1>
+        <p class="lead mb-4 opacity-75">TaskFlow helps you manage tasks, track progress, and hit your goals.</p>
+        <a asp-controller="Auth" asp-action="Register" class="btn btn-light btn-lg me-3 fw-semibold">
+            Get Started Free
+        </a>
+        <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-light btn-lg">
+            Sign In
+        </a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="mb-3 text-primary"><i class="fas fa-tasks fa-2x"></i></div>
+                <h5 class="fw-bold">Task Management</h5>
+                <p class="text-muted">Create, organize, and track tasks with priorities and due dates.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="mb-3 text-success"><i class="fas fa-chart-line fa-2x"></i></div>
+                <h5 class="fw-bold">Progress Tracking</h5>
+                <p class="text-muted">Visual dashboard to see your productivity at a glance.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="mb-3 text-warning"><i class="fas fa-tag fa-2x"></i></div>
+                <h5 class="fw-bold">Categories</h5>
+                <p class="text-muted">Organize tasks into custom categories with color coding.</p>
+            </div>
+        </div>
+    </div>
+</div>
